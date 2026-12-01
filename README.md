@@ -84,6 +84,29 @@ This frontend is static and does not require a backend server.
 - `index.html`: configure prepare/train parameters locally.
 - `index1.html`: generate a local `.json` report file.
 
+## État d'avancement & Évaluation
+
+Le projet est en phase d'itération initiale. Il comprend actuellement :
+
+- le chargement d'une archive Instagram déjà extraite, depuis `messages/inbox/**/message_*.json`, puis la préparation d'exemples au format JSONL ;
+- un script d'entraînement LoRA dans `src/maiclone/train.py` ;
+- un frontend statique (`index.html`, `index1.html`) utilisable sans serveur back-end. La première page prépare une configuration côté navigateur ; elle ne lance pas la préparation ni l'entraînement.
+
+Le pipeline Python et le frontend sont donc distincts à ce stade. La préparation produit des paires à partir de messages consécutifs ; le dépôt ne fournit pas encore d'évaluation de la qualité des exemples ou du modèle entraîné.
+
+### Limites et points d'attention
+
+- **Confidentialité :** les conversations peuvent contenir des données personnelles. Le dépôt ne met pas en œuvre d'anonymisation ; les données et les fichiers générés doivent être protégés et partagés avec précaution.
+- **Bruit des fils :** la préparation s'appuie sur des messages consécutifs et des règles simples de filtrage. Les fils peuvent contenir du bruit ou manquer de contexte, ce qui peut affecter les exemples d'entraînement.
+- **Pas de back-end applicatif :** le frontend ne transmet pas l'archive et n'exécute pas la CLI. Les commandes `maiclone prepare` et `maiclone train` sont lancées séparément dans l'environnement Python.
+
+### Trame de présentation orale (3 minutes)
+
+- **Problème — 30 s :** présenter l'objectif, construire un clone conversationnel personnel à partir de son archive Instagram.
+- **Archive et pipeline — 60 s :** expliquer l'entrée (`messages/inbox/**/message_*.json`), la préparation des paires en JSONL, puis l'entraînement LoRA.
+- **État actuel et limites — 60 s :** décrire la CLI et les pages statiques, puis préciser l'absence de back-end, d'anonymisation et d'évaluation formelle.
+- **Prochaines étapes — 30 s :** proposer d'améliorer le nettoyage et la vérification des exemples, d'évaluer les résultats du modèle et, si nécessaire, de définir une intégration applicative.
+
 ## Run tests
 
 From `/home/runner/work/MaiClone/MaiClone`:
