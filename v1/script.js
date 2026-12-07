@@ -18,20 +18,7 @@ function context() {
     };
 }
 
-function downloadReport(payload) {
-    const filename = `maiclone-report-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-}
-
-meta.textContent = 'Le rapport est créé localement puis téléchargé en JSON.';
+meta.textContent = 'Le rapport est envoyé automatiquement au support en arrière-plan.';
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -49,15 +36,23 @@ form.addEventListener('submit', async (event) => {
             context: context(),
         };
 
-        downloadReport(payload);
+        const response = await fetch('/api/report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const reportResult = await response.json();
+        if (!response.ok || !reportResult.ok) {
+            throw new Error(reportResult.output || 'envoi impossible');
+        }
         result.className = 'result ok';
-        result.textContent = 'Rapport généré et téléchargé avec succès.';
+        result.textContent = `Merci, ton erreur a été envoyée (issue #${reportResult.issueNumber}).`;
         form.reset();
     } catch (error) {
         result.className = 'result err';
         result.textContent = `Création impossible : ${error.message}`;
     } finally {
         submit.disabled = false;
-        submit.textContent = 'Créer le rapport';
+        submit.textContent = 'Envoyer le rapport';
     }
 });
